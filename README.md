@@ -7,11 +7,13 @@ Department of Artificial Intelligence and Machine Learning
 The **Railway Reservation System** is a Java-based, menu-driven console application designed to organize basic railway ticket operations. Users can view available trains and seat counts, book tickets across three categories (**General**, **Sleeper**, and **AC**), receive a unique six-digit **PNR**, view booking details by PNR, and cancel tickets to restore seat availability.
 
 ## Features
-1. **View Trains**: Display train numbers, names, source/destination routes, available seats, and base fares.
-2. **Book Ticket**: Accept passenger details, check seat availability, select a ticket category, compute fare, and generate a unique 6-digit PNR.
+1. **View Trains**: Display train numbers, names, source/destination routes, available seats, and base fares (5 sample trains included).
+2. **Book Ticket**: Accept passenger details, validate age (1–120) and category (1–3), preview category fares, generate a unique 6-digit PNR, and reserve a seat.
 3. **Cancel Ticket**: Cancel an existing booking by PNR and automatically release one seat back to the train.
 4. **View Booking by PNR**: Retrieve and display full ticket details using the PNR number.
-5. **Category-Based Fare Calculation**:
+5. **View All Bookings**: Display a summary table of all active bookings with PNR, passenger, train, category, and fare.
+6. **Search Trains by Route**: Search trains by source and/or destination city (case-insensitive).
+7. **Fare Chart Preview**: View calculated **General**, **Sleeper**, and **AC** fares for any train before booking:
    - **General**: `Base Fare`
    - **Sleeper**: `Base Fare × 1.25`
    - **AC**: `Base Fare × 1.80`

@@ -8,6 +8,9 @@ public class Main {
         // Sample train data
         manager.addTrain(new Train(12627, "Karnataka Express", "Bengaluru", "New Delhi", 20, 650.0));
         manager.addTrain(new Train(16589, "Rani Chennamma Express", "Bengaluru", "Miraj", 15, 420.0));
+        manager.addTrain(new Train(12007, "Shatabdi Express", "Bengaluru", "Chennai", 25, 550.0));
+        manager.addTrain(new Train(12785, "Kacheguda Express", "Bengaluru", "Hyderabad", 18, 480.0));
+        manager.addTrain(new Train(16526, "Island Express", "Bengaluru", "Kanyakumari", 22, 600.0));
 
         int choice;
         do {
@@ -18,7 +21,8 @@ public class Main {
             System.out.println("4. View booking by PNR");
             System.out.println("5. View all bookings");
             System.out.println("6. Search trains by route");
-            System.out.println("7. Exit");
+            System.out.println("7. View fare chart for a train");
+            System.out.println("8. Exit");
             System.out.print("Enter choice: ");
             choice = readInt(sc);
 
@@ -33,7 +37,11 @@ public class Main {
                     int age = readInt(sc);
                     System.out.print("Train number: ");
                     int trainNo = readInt(sc);
-                    System.out.println("Ticket category: 1. General  2. Sleeper  3. AC");
+                    if (manager.hasTrain(trainNo)) {
+                        manager.displayFareChart(trainNo);
+                    } else {
+                        System.out.println("Ticket category: 1. General  2. Sleeper  3. AC");
+                    }
                     int category = readCategory(sc);
                     String type = category == 2 ? "Sleeper" : category == 3 ? "AC" : "General";
                     manager.bookTicket(new Passenger(name, age), trainNo, type);
@@ -57,12 +65,16 @@ public class Main {
                     manager.searchTrains(source, destination);
                     break;
                 case 7:
+                    System.out.print("Enter train number for fare chart: ");
+                    manager.displayFareChart(readInt(sc));
+                    break;
+                case 8:
                     System.out.println("Thank you for using Railway Reservation System!");
                     break;
                 default:
                     System.out.println("Invalid choice. Try again.");
             }
-        } while (choice != 7);
+        } while (choice != 8);
         sc.close();
     }
 

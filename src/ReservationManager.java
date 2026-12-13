@@ -18,6 +18,28 @@ public class ReservationManager implements ReservationOperations {
         for (Train train : trains.values()) train.display();
     }
 
+    public boolean hasTrain(int trainNumber) {
+        return trains.containsKey(trainNumber);
+    }
+
+    public void displayFareChart(int trainNumber) {
+        Train train = trains.get(trainNumber);
+        if (train == null) {
+            System.out.println("Train not found.");
+            return;
+        }
+        Ticket[] categories = {
+            new GeneralTicket(null, train),
+            new SleeperTicket(null, train),
+            new ACTicket(null, train)
+        };
+        System.out.println("\nFARE CHART - " + train.getTrainName() + " (" + train.getTrainNumber() + ")");
+        for (int i = 0; i < categories.length; i++) {
+            System.out.printf("%d. %-8s : Rs.%.2f%n",
+                    i + 1, categories[i].getCategory(), categories[i].calculateFare());
+        }
+    }
+
     @Override
     public void bookTicket(Passenger passenger, int trainNumber, String category) {
         if (passenger == null || passenger.getName() == null || passenger.getName().trim().isEmpty()
