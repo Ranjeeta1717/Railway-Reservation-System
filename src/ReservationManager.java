@@ -20,8 +20,13 @@ public class ReservationManager implements ReservationOperations {
 
     @Override
     public void bookTicket(Passenger passenger, int trainNumber, String category) {
-        if (passenger.getName().isEmpty() || passenger.getAge() <= 0) {
-            System.out.println("Invalid passenger details.");
+        if (passenger == null || passenger.getName() == null || passenger.getName().trim().isEmpty()
+                || passenger.getAge() <= 0 || passenger.getAge() > 120) {
+            System.out.println("Invalid passenger details. Name cannot be empty and age must be between 1 and 120.");
+            return;
+        }
+        if (category == null || category.trim().isEmpty()) {
+            System.out.println("Invalid ticket category.");
             return;
         }
         Train train = trains.get(trainNumber);
@@ -29,16 +34,26 @@ public class ReservationManager implements ReservationOperations {
             System.out.println("Train not found.");
             return;
         }
+
+        Ticket ticket;
+        switch (category.trim().toLowerCase()) {
+            case "general":
+                ticket = new GeneralTicket(passenger, train);
+                break;
+            case "sleeper":
+                ticket = new SleeperTicket(passenger, train);
+                break;
+            case "ac":
+                ticket = new ACTicket(passenger, train);
+                break;
+            default:
+                System.out.println("Invalid ticket category. Choose General, Sleeper, or AC.");
+                return;
+        }
+
         if (!train.reserveSeat()) {
             System.out.println("Sorry, no seats are available.");
             return;
-        }
-
-        Ticket ticket;
-        switch (category.toLowerCase()) {
-            case "sleeper": ticket = new SleeperTicket(passenger, train); break;
-            case "ac": ticket = new ACTicket(passenger, train); break;
-            default: ticket = new GeneralTicket(passenger, train);
         }
 
         String pnr;
@@ -53,22 +68,30 @@ public class ReservationManager implements ReservationOperations {
 
     @Override
     public void cancelTicket(String pnr) {
-        Ticket ticket = bookings.remove(pnr);
+        if (pnr == null || pnr.trim().isEmpty()) {
+            System.out.println("Invalid PNR. Please enter a valid 6-digit PNR.");
+            return;
+        }
+        Ticket ticket = bookings.remove(pnr.trim());
         if (ticket == null) {
             System.out.println("Booking not found. Check the PNR.");
             return;
         }
-        ticket.train.releaseSeat();
-        System.out.println("Ticket with PNR " + pnr + " cancelled successfully.");
+        ticket.getTrain().releaseSeat();
+        System.out.println("Ticket with PNR " + pnr.trim() + " cancelled successfully.");
     }
 
     @Override
     public void viewBooking(String pnr) {
-        Ticket ticket = bookings.get(pnr);
+        if (pnr == null || pnr.trim().isEmpty()) {
+            System.out.println("Invalid PNR. Please enter a valid 6-digit PNR.");
+            return;
+        }
+        Ticket ticket = bookings.get(pnr.trim());
         if (ticket == null) {
             System.out.println("Booking not found. Check the PNR.");
             return;
         }
-        ticket.displayDetails(pnr);
+        ticket.displayDetails(pnr.trim());
     }
 }

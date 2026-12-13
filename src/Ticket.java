@@ -1,10 +1,18 @@
 public abstract class Ticket {
-    protected Passenger passenger;
-    protected Train train;
+    private Passenger passenger;
+    private Train train;
 
     public Ticket(Passenger passenger, Train train) {
         this.passenger = passenger;
         this.train = train;
+    }
+
+    public Passenger getPassenger() {
+        return passenger;
+    }
+
+    public Train getTrain() {
+        return train;
     }
 
     public abstract double calculateFare();

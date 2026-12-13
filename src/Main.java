@@ -32,8 +32,7 @@ public class Main {
                     System.out.print("Train number: ");
                     int trainNo = readInt(sc);
                     System.out.println("Ticket category: 1. General  2. Sleeper  3. AC");
-                    System.out.print("Choose category: ");
-                    int category = readInt(sc);
+                    int category = readCategory(sc);
                     String type = category == 2 ? "Sleeper" : category == 3 ? "AC" : "General";
                     manager.bookTicket(new Passenger(name, age), trainNo, type);
                     break;
@@ -53,6 +52,17 @@ public class Main {
             }
         } while (choice != 5);
         sc.close();
+    }
+
+    private static int readCategory(Scanner sc) {
+        while (true) {
+            System.out.print("Choose category (1-3): ");
+            int category = readInt(sc);
+            if (category >= 1 && category <= 3) {
+                return category;
+            }
+            System.out.println("Invalid category. Please enter 1, 2, or 3.");
+        }
     }
 
     private static int readInt(Scanner sc) {
