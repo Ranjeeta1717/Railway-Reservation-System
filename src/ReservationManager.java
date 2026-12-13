@@ -94,4 +94,49 @@ public class ReservationManager implements ReservationOperations {
         }
         ticket.displayDetails(pnr.trim());
     }
+
+    @Override
+    public void viewAllBookings() {
+        if (bookings.isEmpty()) {
+            System.out.println("\nNo active bookings found.");
+            return;
+        }
+        System.out.println("\nALL ACTIVE BOOKINGS (" + bookings.size() + ")");
+        System.out.printf("%-8s %-18s %-8s %-24s %-10s %s%n",
+                "PNR", "Passenger", "Train#", "Train Name", "Category", "Fare");
+        for (Map.Entry<String, Ticket> entry : bookings.entrySet()) {
+            Ticket t = entry.getValue();
+            System.out.printf("%-8s %-18s %-8d %-24s %-10s Rs.%.2f%n",
+                    entry.getKey(),
+                    t.getPassenger().getName(),
+                    t.getTrain().getTrainNumber(),
+                    t.getTrain().getTrainName(),
+                    t.getCategory(),
+                    t.calculateFare());
+        }
+    }
+
+    @Override
+    public void searchTrains(String source, String destination) {
+        String srcQuery = source == null ? "" : source.trim().toLowerCase();
+        String destQuery = destination == null ? "" : destination.trim().toLowerCase();
+        boolean found = false;
+
+        System.out.println("\nMATCHING TRAINS");
+        for (Train train : trains.values()) {
+            boolean matchesSrc = srcQuery.isEmpty() || train.getSource().toLowerCase().contains(srcQuery);
+            boolean matchesDest = destQuery.isEmpty() || train.getDestination().toLowerCase().contains(destQuery);
+            if (matchesSrc && matchesDest) {
+                if (!found) {
+                    System.out.printf("%-8s %-25s %-15s %-15s %-8s %s%n",
+                            "Number", "Name", "Source", "Destination", "Seats", "Base Fare");
+                }
+                train.display();
+                found = true;
+            }
+        }
+        if (!found) {
+            System.out.println("No trains found matching that route.");
+        }
+    }
 }

@@ -16,7 +16,9 @@ public class Main {
             System.out.println("2. Book ticket");
             System.out.println("3. Cancel ticket");
             System.out.println("4. View booking by PNR");
-            System.out.println("5. Exit");
+            System.out.println("5. View all bookings");
+            System.out.println("6. Search trains by route");
+            System.out.println("7. Exit");
             System.out.print("Enter choice: ");
             choice = readInt(sc);
 
@@ -45,12 +47,22 @@ public class Main {
                     manager.viewBooking(sc.nextLine().trim());
                     break;
                 case 5:
+                    manager.viewAllBookings();
+                    break;
+                case 6:
+                    System.out.print("Enter source city (or press Enter for any): ");
+                    String source = sc.nextLine().trim();
+                    System.out.print("Enter destination city (or press Enter for any): ");
+                    String destination = sc.nextLine().trim();
+                    manager.searchTrains(source, destination);
+                    break;
+                case 7:
                     System.out.println("Thank you for using Railway Reservation System!");
                     break;
                 default:
                     System.out.println("Invalid choice. Try again.");
             }
-        } while (choice != 5);
+        } while (choice != 7);
         sc.close();
     }
 
