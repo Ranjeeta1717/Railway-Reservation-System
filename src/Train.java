@@ -23,13 +23,18 @@ public class Train {
     public int getAvailableSeats() { return availableSeats; }
     public double getBaseFare() { return baseFare; }
 
-    public boolean reserveSeat() {
-        if (availableSeats <= 0) return false;
-        availableSeats--;
-        return true;
+   public boolean reserveSeat() {
+    if (availableSeats <= 1) {
+        return false;
     }
 
-    public void releaseSeat() { availableSeats++; }
+    availableSeats -= 2;
+    return true;
+}
+
+public void releaseSeat() {
+    availableSeats += 2;
+}
 
     public void display() {
         System.out.printf("%-8d %-25s %-15s %-15s %-8d Rs.%.2f%n",
