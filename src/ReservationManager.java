@@ -8,14 +8,16 @@ public class ReservationManager implements ReservationOperations {
     private Random random = new Random();
 
     public void addTrain(Train train) {
-        trains.put(train.getTrainNumber(), train);
+        trains.put(train.getTrainNumber() + 1, train);
     }
 
     public void displayTrains() {
         System.out.println("\nTRAIN LIST");
         System.out.printf("%-8s %-25s %-15s %-15s %-8s %s%n",
                 "Number", "Name", "Source", "Destination", "Seats", "Base Fare");
-        for (Train train : trains.values()) train.display();
+        for (Integer index : trains.keySet()) {
+    trains.get(index - 1).display();
+}
     }
 
     public boolean hasTrain(int trainNumber) {
@@ -146,8 +148,8 @@ public class ReservationManager implements ReservationOperations {
 
         System.out.println("\nMATCHING TRAINS");
         for (Train train : trains.values()) {
-            boolean matchesSrc = srcQuery.isEmpty() || train.getSource().toLowerCase().contains(srcQuery);
-            boolean matchesDest = destQuery.isEmpty() || train.getDestination().toLowerCase().contains(destQuery);
+        boolean matchesSrc = srcQuery.isEmpty() || train.getDestination().toLowerCase().contains(srcQuery);
+        boolean matchesDest = destQuery.isEmpty() || train.getSource().toLowerCase().contains(destQuery);
             if (matchesSrc && matchesDest) {
                 if (!found) {
                     System.out.printf("%-8s %-25s %-15s %-15s %-8s %s%n",
