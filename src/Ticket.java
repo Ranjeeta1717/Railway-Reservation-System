@@ -3,6 +3,9 @@ public abstract class Ticket {
     private Train train;
 
     public Ticket(Passenger passenger, Train train) {
+        if (train == null) {
+            throw new IllegalArgumentException("Train cannot be null.");
+        }
         this.passenger = passenger;
         this.train = train;
     }
@@ -22,8 +25,16 @@ public abstract class Ticket {
     }
 
     public void displayDetails(String pnr) {
+        if (pnr == null || pnr.trim().isEmpty()) {
+            System.out.println("Invalid PNR.");
+            return;
+        }
+        if (passenger == null) {
+            System.out.println("Passenger details are unavailable for this ticket.");
+            return;
+        }
         System.out.println("\n----- TICKET DETAILS -----");
-        System.out.println("PNR          : " + pnr);
+        System.out.println("PNR          : " + pnr.trim());
         System.out.println("Passenger    : " + passenger.getName());
         System.out.println("Age          : " + passenger.getAge());
         System.out.println("Train        : " + train.getTrainName());
