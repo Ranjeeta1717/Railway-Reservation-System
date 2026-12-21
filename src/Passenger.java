@@ -3,7 +3,13 @@ public class Passenger {
     private int age;
 
     public Passenger(String name, int age) {
-        this.name = name;
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Passenger name cannot be empty.");
+        }
+        if (age < 1 || age > 120) {
+            throw new IllegalArgumentException("Passenger age must be between 1 and 120.");
+        }
+        this.name = name.trim();
         this.age = age;
     }
 

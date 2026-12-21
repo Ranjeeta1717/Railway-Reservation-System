@@ -1,23 +1,47 @@
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 
 public class ReservationManager implements ReservationOperations {
+    private static final int MAX_PNR_COUNT = 900000;
+
     private Map<Integer, Train> trains = new LinkedHashMap<>();
     private Map<String, Ticket> bookings = new LinkedHashMap<>();
+    private Set<String> cancelledPnrs = new HashSet<>();
     private Random random = new Random();
 
+    public static boolean isValidPnr(String pnr) {
+        return pnr != null && pnr.trim().matches("\\d{6}");
+    }
+
+    public boolean isCancelled(String pnr) {
+        if (!isValidPnr(pnr)) {
+            return false;
+        }
+        return cancelledPnrs.contains(pnr.trim());
+    }
+
     public void addTrain(Train train) {
-        trains.put(train.getTrainNumber() + 1, train);
+        if (train == null) {
+            System.out.println("Cannot add a null train.");
+            return;
+        }
+        trains.put(train.getTrainNumber(), train);
     }
 
     public void displayTrains() {
+        if (trains.isEmpty()) {
+            System.out.println("\nNo trains available.");
+            return;
+        }
         System.out.println("\nTRAIN LIST");
         System.out.printf("%-8s %-25s %-15s %-15s %-8s %s%n",
                 "Number", "Name", "Source", "Destination", "Seats", "Base Fare");
-        for (Integer index : trains.keySet()) {
-    trains.get(index - 1).display();
-}
+        for (Train train : trains.values()) {
+            train.display();
+        }
     }
 
     public boolean hasTrain(int trainNumber) {
@@ -75,6 +99,11 @@ public class ReservationManager implements ReservationOperations {
                 return;
         }
 
+        if (bookings.size() + cancelledPnrs.size() >= MAX_PNR_COUNT) {
+            System.out.println("Unable to generate a unique PNR. All PNRs are exhausted.");
+            return;
+        }
+
         if (!train.reserveSeat()) {
             System.out.println("Sorry, no seats are available.");
             return;
@@ -82,8 +111,8 @@ public class ReservationManager implements ReservationOperations {
 
         String pnr;
         do {
-            pnr = String.valueOf(100000 + random.nextInt(900000));
-        } while (bookings.containsKey(pnr));
+            pnr = String.format("%06d", 100000 + random.nextInt(MAX_PNR_COUNT));
+        } while (bookings.containsKey(pnr) || cancelledPnrs.contains(pnr));
 
         bookings.put(pnr, ticket);
         System.out.println("Ticket booked successfully!");
@@ -92,31 +121,42 @@ public class ReservationManager implements ReservationOperations {
 
     @Override
     public void cancelTicket(String pnr) {
-        if (pnr == null || pnr.trim().isEmpty()) {
+        if (!isValidPnr(pnr)) {
             System.out.println("Invalid PNR. Please enter a valid 6-digit PNR.");
             return;
         }
-        Ticket ticket = bookings.remove(pnr.trim());
+        String normalizedPnr = pnr.trim();
+        Ticket ticket = bookings.remove(normalizedPnr);
         if (ticket == null) {
-            System.out.println("Booking not found. Check the PNR.");
+            if (cancelledPnrs.contains(normalizedPnr)) {
+                System.out.println("Ticket with PNR " + normalizedPnr + " has already been cancelled.");
+            } else {
+                System.out.println("Booking not found. Check the PNR.");
+            }
             return;
         }
+        cancelledPnrs.add(normalizedPnr);
         ticket.getTrain().releaseSeat();
-        System.out.println("Ticket with PNR " + pnr.trim() + " cancelled successfully.");
+        System.out.println("Ticket with PNR " + normalizedPnr + " cancelled successfully.");
     }
 
     @Override
     public void viewBooking(String pnr) {
-        if (pnr == null || pnr.trim().isEmpty()) {
+        if (!isValidPnr(pnr)) {
             System.out.println("Invalid PNR. Please enter a valid 6-digit PNR.");
             return;
         }
-        Ticket ticket = bookings.get(pnr.trim());
+        String normalizedPnr = pnr.trim();
+        Ticket ticket = bookings.get(normalizedPnr);
         if (ticket == null) {
-            System.out.println("Booking not found. Check the PNR.");
+            if (cancelledPnrs.contains(normalizedPnr)) {
+                System.out.println("Ticket with PNR " + normalizedPnr + " has been cancelled.");
+            } else {
+                System.out.println("Booking not found. Check the PNR.");
+            }
             return;
         }
-        ticket.displayDetails(pnr.trim());
+        ticket.displayDetails(normalizedPnr);
     }
 
     @Override
@@ -148,8 +188,8 @@ public class ReservationManager implements ReservationOperations {
 
         System.out.println("\nMATCHING TRAINS");
         for (Train train : trains.values()) {
-        boolean matchesSrc = srcQuery.isEmpty() || train.getDestination().toLowerCase().contains(srcQuery);
-        boolean matchesDest = destQuery.isEmpty() || train.getSource().toLowerCase().contains(destQuery);
+            boolean matchesSrc = srcQuery.isEmpty() || train.getSource().toLowerCase().contains(srcQuery);
+            boolean matchesDest = destQuery.isEmpty() || train.getDestination().toLowerCase().contains(destQuery);
             if (matchesSrc && matchesDest) {
                 if (!found) {
                     System.out.printf("%-8s %-25s %-15s %-15s %-8s %s%n",

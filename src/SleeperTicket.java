@@ -6,8 +6,6 @@ public class SleeperTicket extends Ticket {
 
     @Override
     public double calculateFare() {
-        throw new IllegalStateException(
-            "Ticket fare calculation service unavailable"
-        );
+        return getTrain().getBaseFare() * 1.25;
     }
 }
